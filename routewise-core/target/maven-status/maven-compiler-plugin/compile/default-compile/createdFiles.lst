@@ -1,3 +1,4 @@
-com\routewise\App.class
 com\routewise\model\Edge.class
+com\routewise\App.class
 com\routewise\model\Node.class
+com\routewise\graph\Graph.class
