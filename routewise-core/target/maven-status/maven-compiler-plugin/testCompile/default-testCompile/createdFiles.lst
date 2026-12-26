@@ -1,2 +1,3 @@
 com\routewise\AppTest.class
+com\routewise\algorithm\PathFinderTest.class
 com\routewise\graph\GraphTest.class
