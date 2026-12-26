@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.PriorityQueue;
 import java.util.function.ToDoubleBiFunction;
 
+import com.routewise.cost.CostFunction;
 import com.routewise.graph.Graph;
 import com.routewise.model.Edge;
 import com.routewise.model.Node;
@@ -113,6 +114,7 @@ public class AStar implements PathFinder {
         );
 
         List<Node> path = new ArrayList<>();
+        List<Edge> edges = new ArrayList<>();
 
         if (Double.isFinite(distance)) {
 
@@ -120,18 +122,36 @@ public class AStar implements PathFinder {
 
             while (!current.equals(start)) {
                 path.add(current);
-                current = previous.get(current).from();
+                Edge edge = previous.get(current);
+                edges.add(edge);
+                current = edge.from();
             }
 
             path.add(start);
             Collections.reverse(path);
+            Collections.reverse(edges);
         }
 
         return new Route(
             path,
+            edges,
+            distance,
             distance,
             visitedNodes,
             System.nanoTime() - startTime
+        );
+    }
+
+    // Distance heuristics cannot be added to arbitrary objective scores.
+    @Override
+    public Route findPath(
+            Graph graph,
+            Node start,
+            Node destination,
+            CostFunction costFunction) {
+
+        return new Dijkstra().findPath(
+            graph, start, destination, costFunction
         );
     }
 

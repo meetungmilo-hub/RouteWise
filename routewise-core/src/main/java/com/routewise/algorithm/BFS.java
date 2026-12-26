@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 
+import com.routewise.cost.CostFunction;
 import com.routewise.graph.Graph;
 import com.routewise.model.Edge;
 import com.routewise.model.Node;
@@ -22,7 +23,8 @@ public class BFS implements PathFinder {
     public Route findPath(
             Graph graph,
             Node start,
-            Node destination) {
+            Node destination,
+            CostFunction ignored) {
 
         if (!graph.containsNode(start)
                 || !graph.containsNode(destination)) {
@@ -63,6 +65,7 @@ public class BFS implements PathFinder {
         }
 
         List<Node> path = new ArrayList<>();
+        List<Edge> edges = new ArrayList<>();
         double distance = Double.POSITIVE_INFINITY;
 
         if (visited.contains(destination)) {
@@ -75,17 +78,23 @@ public class BFS implements PathFinder {
                 path.add(current);
 
                 Edge edge = previous.get(current);
+                edges.add(edge);
                 distance += edge.distanceKm();
                 current = edge.from();
             }
 
             path.add(start);
             Collections.reverse(path);
+            Collections.reverse(edges);
         }
 
         return new Route(
             path,
+            edges,
             distance,
+            path.isEmpty()
+                ? Double.POSITIVE_INFINITY
+                : edges.size(),
             visitedNodes,
             System.nanoTime() - startTime
         );

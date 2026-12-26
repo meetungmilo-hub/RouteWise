@@ -3,7 +3,12 @@ D:\project\RouteWise\routewise-core\src\main\java\com\routewise\algorithm\BFS.ja
 D:\project\RouteWise\routewise-core\src\main\java\com\routewise\algorithm\Dijkstra.java
 D:\project\RouteWise\routewise-core\src\main\java\com\routewise\algorithm\PathFinder.java
 D:\project\RouteWise\routewise-core\src\main\java\com\routewise\App.java
+D:\project\RouteWise\routewise-core\src\main\java\com\routewise\cost\CostCalculator.java
+D:\project\RouteWise\routewise-core\src\main\java\com\routewise\cost\CostFunction.java
+D:\project\RouteWise\routewise-core\src\main\java\com\routewise\cost\CostFunctions.java
 D:\project\RouteWise\routewise-core\src\main\java\com\routewise\graph\Graph.java
 D:\project\RouteWise\routewise-core\src\main\java\com\routewise\model\Edge.java
 D:\project\RouteWise\routewise-core\src\main\java\com\routewise\model\Node.java
 D:\project\RouteWise\routewise-core\src\main\java\com\routewise\model\Route.java
+D:\project\RouteWise\routewise-core\src\main\java\com\routewise\model\RouteMetrics.java
+D:\project\RouteWise\routewise-core\src\main\java\com\routewise\model\VehicleProfile.java

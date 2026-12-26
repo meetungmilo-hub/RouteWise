@@ -1,31 +1,26 @@
-
 package com.routewise.algorithm;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.PriorityQueue;
-
+import com.routewise.cost.CostFunction;
 import com.routewise.graph.Graph;
-import com.routewise.model.Edge;
-import com.routewise.model.Node;
-import com.routewise.model.Route;
+import com.routewise.model.*;
+
+import java.util.*;
 
 public class Dijkstra implements PathFinder {
 
     private record State(
         Node node,
-        double distance
+        double cost
     ) {}
 
     @Override
     public Route findPath(
             Graph graph,
             Node start,
-            Node destination) {
+            Node destination,
+            CostFunction costFunction) {
+
+        Objects.requireNonNull(costFunction);
 
         if (!graph.containsNode(start)
                 || !graph.containsNode(destination)) {
@@ -36,15 +31,15 @@ public class Dijkstra implements PathFinder {
 
         long startTime = System.nanoTime();
 
-        Map<Node, Double> distances = new HashMap<>();
+        Map<Node, Double> costs = new HashMap<>();
         Map<Node, Edge> previous = new HashMap<>();
 
         PriorityQueue<State> queue =
             new PriorityQueue<>(
-                Comparator.comparingDouble(State::distance)
+                Comparator.comparingDouble(State::cost)
             );
 
-        distances.put(start, 0.0);
+        costs.put(start, 0.0);
         queue.offer(new State(start, 0.0));
 
         int visitedNodes = 0;
@@ -54,10 +49,8 @@ public class Dijkstra implements PathFinder {
             State current = queue.poll();
             Node node = current.node();
 
-            if (current.distance() >
-                    distances.getOrDefault(
-                        node, Double.POSITIVE_INFINITY
-                    )) {
+            if (current.cost() > costs.getOrDefault(
+                    node, Double.POSITIVE_INFINITY)) {
                 continue;
             }
 
@@ -69,46 +62,67 @@ public class Dijkstra implements PathFinder {
 
             for (Edge edge : graph.getNeighbors(node)) {
 
-                Node neighbor = edge.to();
+                double weight = costFunction.weight(edge);
 
-                double candidate =
-                    current.distance() + edge.distanceKm();
+                if (!Double.isFinite(weight)
+                        || weight < 0) {
+                    throw new IllegalArgumentException(
+                        "Invalid edge weight"
+                    );
+                }
 
-                if (candidate < distances.getOrDefault(
-                        neighbor, Double.POSITIVE_INFINITY)) {
+                double candidate = current.cost() + weight;
 
-                    distances.put(neighbor, candidate);
-                    previous.put(neighbor, edge);
+                if (candidate < costs.getOrDefault(
+                        edge.to(), Double.POSITIVE_INFINITY)) {
+
+                    costs.put(edge.to(), candidate);
+                    previous.put(edge.to(), edge);
 
                     queue.offer(
-                        new State(neighbor, candidate)
+                        new State(edge.to(), candidate)
                     );
                 }
             }
         }
 
-        double distance = distances.getOrDefault(
+        double score = costs.getOrDefault(
             destination, Double.POSITIVE_INFINITY
         );
 
         List<Node> path = new ArrayList<>();
+        List<Edge> edges = new ArrayList<>();
 
-        if (Double.isFinite(distance)) {
+        double distance = Double.POSITIVE_INFINITY;
+
+        if (Double.isFinite(score)) {
 
             Node current = destination;
+            distance = 0;
 
             while (!current.equals(start)) {
+
                 path.add(current);
-                current = previous.get(current).from();
+
+                Edge edge = previous.get(current);
+
+                edges.add(edge);
+                distance += edge.distanceKm();
+
+                current = edge.from();
             }
 
             path.add(start);
+
             Collections.reverse(path);
+            Collections.reverse(edges);
         }
 
         return new Route(
             path,
+            edges,
             distance,
+            score,
             visitedNodes,
             System.nanoTime() - startTime
         );

@@ -1,15 +1,9 @@
-
 package com.routewise;
 
-import java.util.Map;
-
-import com.routewise.algorithm.AStar;
-import com.routewise.algorithm.BFS;
-import com.routewise.algorithm.Dijkstra;
-import com.routewise.algorithm.PathFinder;
+import com.routewise.algorithm.*;
+import com.routewise.cost.*;
 import com.routewise.graph.Graph;
-import com.routewise.model.Node;
-import com.routewise.model.Route;
+import com.routewise.model.*;
 
 public class App {
 
@@ -19,62 +13,54 @@ public class App {
         Node b = new Node("B");
         Node c = new Node("C");
         Node d = new Node("D");
+        Node e = new Node("E");
 
         Graph graph = new Graph();
 
-        graph.addBidirectionalEdge(a, b, 4);
-        graph.addBidirectionalEdge(a, c, 2);
-        graph.addBidirectionalEdge(b, c, 1);
-        graph.addBidirectionalEdge(b, d, 3);
-        graph.addBidirectionalEdge(c, d, 8);
+        // City road
+        graph.addEdge(a, b, 9, 30, 0);
+        graph.addEdge(b, d, 9, 30, 0);
 
-        // Estimated distances to destination D
-        Map<Node, Double> estimates = Map.of(
-            a, 4.0,
-            b, 2.0,
-            c, 3.0,
-            d, 0.0
+        // Highway
+        graph.addEdge(a, c, 12, 80, 40);
+        graph.addEdge(c, d, 12, 80, 0);
+
+        // Alternative road
+        graph.addEdge(a, e, 10, 45, 0);
+        graph.addEdge(e, d, 11, 45, 0);
+
+        VehicleProfile car = new VehicleProfile(
+            15, 35, 1.5, 100, 2.31
         );
 
-        PathFinder bfs = new BFS();
-        PathFinder dijkstra = new Dijkstra();
+        PathFinder finder = new Dijkstra();
 
-        PathFinder astar = new AStar(
-            (node, goal) -> goal.equals(d)
-                ? estimates.getOrDefault(node, 0.0)
-                : 0.0
-        );
+        compare("SHORTEST", finder, graph, a, d,
+            CostFunctions.shortest(), car);
 
-        compare("BFS", bfs, graph, a, d);
-        compare("Dijkstra", dijkstra, graph, a, d);
-        compare("A*", astar, graph, a, d);
+        compare("FASTEST", finder, graph, a, d,
+            CostFunctions.fastest(), car);
+
+        compare("CHEAPEST", finder, graph, a, d,
+            CostFunctions.cheapest(car), car);
+
+        compare("BALANCED", finder, graph, a, d,
+            CostFunctions.balanced(car, 0.2, 0.5, 0.3), car);
     }
 
-    private static void compare(
-            String name,
-            PathFinder finder,
-            Graph graph,
-            Node start,
-            Node destination) {
-
-        Route route = finder.findPath(
-            graph, start, destination
-        );
-
-        System.out.println("\n=== " + name + " ===");
-
-        System.out.println("Path: " +
-            route.path().stream().map(Node::id).toList());
-
-        System.out.println("Distance: " +
-            route.totalDistanceKm() + " km");
-
-        System.out.println("Visited: " +
-            route.visitedNodes());
-
-        System.out.printf(
-            "Runtime: %.4f ms%n",
-            route.executionTimeNanos() / 1_000_000.0
-        );
+    private static void compare(String mode, PathFinder finder, Graph graph,
+            Node start, Node end, CostFunction objective, VehicleProfile car) {
+        Route route = finder.findPath(graph, start, end, objective);
+        if (!route.isReachable()) {
+            System.out.println(mode + " unreachable");
+            return;
+        }
+        RouteMetrics metrics = CostCalculator.calculate(route.edges(), car);
+        String path = String.join(" -> ", route.path().stream().map(Node::id).toList());
+        System.out.printf(java.util.Locale.ROOT,
+            "%-8s %s | %.2f km | %.2f min | %.2f L | direct %.2f THB | economic %.2f THB | %.2f kg CO2 | score %.4f%n",
+            mode, path, metrics.distanceKm(), metrics.travelTimeMinutes(),
+            metrics.fuelLiters(), metrics.directCost(), metrics.economicCost(),
+            metrics.co2Kg(), route.optimizationScore());
     }
 }

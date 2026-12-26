@@ -20,8 +20,22 @@ public class Graph {
         adjacencyList.putIfAbsent(node, new ArrayList<>());
     }
 
-    public void addEdge(Node from, Node to, double distanceKm) {
-        Edge edge = new Edge(from, to, distanceKm);
+    public void addEdge(
+            Node from, Node to, double distanceKm) {
+
+        addEdge(from, to, distanceKm, 40.0, 0.0);
+    }
+
+    public void addEdge(
+            Node from,
+            Node to,
+            double distanceKm,
+            double speedKmh,
+            double tollFee) {
+
+        Edge edge = new Edge(
+            from, to, distanceKm, speedKmh, tollFee
+        );
 
         addNode(from);
         addNode(to);
@@ -32,11 +46,19 @@ public class Graph {
     public void addBidirectionalEdge(
             Node a, Node b, double distanceKm) {
 
-        addEdge(a, b, distanceKm);
-        addEdge(b, a, distanceKm);
+        addBidirectionalEdge(a, b, distanceKm, 40.0, 0.0);
     }
 
-    public List<Edge> getNeighbors(Node node) {
+    public void addBidirectionalEdge(
+            Node a,
+            Node b,
+            double distanceKm,
+            double speedKmh,
+            double tollFee) {
+
+        addEdge(a, b, distanceKm, speedKmh, tollFee);
+        addEdge(b, a, distanceKm, speedKmh, tollFee);
+    }    public List<Edge> getNeighbors(Node node) {
         return Collections.unmodifiableList(
             adjacencyList.getOrDefault(node, List.of())
         );

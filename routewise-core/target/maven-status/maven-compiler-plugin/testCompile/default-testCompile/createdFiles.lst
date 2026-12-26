@@ -1,3 +1,4 @@
-com\routewise\AppTest.class
-com\routewise\algorithm\PathFinderTest.class
 com\routewise\graph\GraphTest.class
+com\routewise\AppTest.class
+com\routewise\cost\CostOptimizationTest.class
+com\routewise\algorithm\PathFinderTest.class
